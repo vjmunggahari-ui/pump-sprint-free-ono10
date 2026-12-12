@@ -188,9 +188,13 @@ await runBot({
       } else {
         const heldSlots = slot - t.entrySlot;
         const peak = t.peakPrice ?? price;
+        // Slow-bleed exit: a position still underwater past 1800 slots has
+        // lost its early-momentum thesis, so cut it at -15% rather than
+        // waiting for the hard stop or the max-hold time stop.
         const exit =
           price >= TAKE_PROFIT_X * entry ||
           price <= STOP_X * entry ||
+          (heldSlots > 1800 && price < 0.85 * entry) ||
           (peak >= TRAIL_ARM_X * entry && price <= TRAIL_DROP_X * peak) ||
           heldSlots > MAX_HOLD_SLOTS;
         if (!exit) continue;
